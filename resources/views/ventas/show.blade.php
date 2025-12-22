@@ -16,6 +16,11 @@
                     <a href="{{ route('ventas.index') }}" class="btn btn-outline-secondary">
                         <i class="fas fa-arrow-left me-1"></i> Volver
                     </a>
+                    <a href="{{ route('ventas.ticket', $venta->id_venta) }}" class="btn btn-success">
+                            <i class="fas fa-print me-1"></i> Ticket
+                        </a>
+
+
                     @if($venta->estado != 'Cancelada')
                     <a href="{{ route('ventas.edit', $venta->id_venta) }}" class="btn btn-warning">
                         <i class="fas fa-edit me-1"></i> Editar
@@ -160,34 +165,7 @@
                         </div>
                     </div>
 
-                    <!-- Acciones -->
-                    @if($venta->estado != 'Cancelada')
-                    <div class="card shadow-sm border-0">
-                        <div class="card-header bg-white py-3">
-                            <h5 class="mb-0">
-                                <i class="fas fa-cogs text-primary me-2"></i>Acciones
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <form action="{{ route('ventas.cancelar', $venta->id_venta) }}" method="POST" class="d-grid">
-                                @csrf
-                                @method('PATCH')
-                                <button type="submit" class="btn btn-outline-danger" 
-                                        onclick="return confirm('¿Está seguro de que desea cancelar esta venta?')">
-                                    <i class="fas fa-ban me-1"></i> Cancelar Venta
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                    @else
-                    <div class="card shadow-sm border-0">
-                        <div class="card-body text-center py-4">
-                            <i class="fas fa-ban text-danger fa-2x mb-3"></i>
-                            <h6 class="text-muted">Venta Cancelada</h6>
-                            <small class="text-muted">Esta venta no puede ser modificada</small>
-                        </div>
-                    </div>
-                    @endif
+                  
                 </div>
             </div>
 

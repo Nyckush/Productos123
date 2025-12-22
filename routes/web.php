@@ -21,3 +21,6 @@ Route::get('ventas/producto/{id}', [VentasController::class, 'getProductoInfo'])
 
 Route::get('/ventas/download-pdf', [VentasController::class, 'downloadPdf'])->name('ventas.downloadPdf');
 Route::resource('ventas', VentasController::class);
+
+
+Route::get('/ventas/{id}/ticket', [VentasController::class, 'downloadTicket'])->name('ventas.ticket');

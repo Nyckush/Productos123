@@ -26,14 +26,17 @@ class VentasController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
-    {
-        $productos = Producto::conStock()->get();
-        $metodosPago = ['Efectivo', 'Transferencia'];
-        $estados = ['Completada', 'Pendiente', 'Cancelada'];
-        
-        return view('ventas.create', compact('productos', 'metodosPago', 'estados'));
-    }
+public function create()
+{
+    $productos = Producto::conStock()
+        ->select('id_producto', 'descripcion', 'precio', 'stock', 'categoria')
+        ->get();
+    
+    $metodosPago = ['Efectivo', 'Transferencia'];
+    $estados = ['Completada', 'Pendiente', 'Cancelada'];
+    
+    return view('ventas.create', compact('productos', 'metodosPago', 'estados'));
+}
 
     /**
      * Store a newly created resource in storage.
@@ -296,42 +299,27 @@ class VentasController extends Controller
         ]);
     }
 
-    /**
-     * Download sales list as PDF
-     */
-    public function downloadPdf(Request $request)
-    {
-        $query = Ventas::with(['productos', 'detalleVentas']);
+/**
+ * Download ticket/recibo de venta
+ */
+public function downloadTicket($id)
+{
+    $venta = Ventas::with(['productos', 'detalleVentas.producto'])
+                    ->findOrFail($id);
+    
+    $pdf = Pdf::loadView('ventas.ticket', compact('venta'))
+             ->setPaper([0, 0, 226.77, 700], 'portrait') // Tamaño ticket (80mm de ancho)
+             ->setOptions([
+                 'defaultFont' => 'sans-serif',
+                 'isHtml5ParserEnabled' => true,
+                 'isRemoteEnabled' => true
+             ]);
+    
+    $filename = 'ticket-venta-' . str_pad($venta->id_venta, 6, '0', STR_PAD_LEFT) . '.pdf';
+    
+    return $pdf->download($filename);
+}
 
-        // Aplicar filtros si existen
-        if ($request->has('estado') && $request->estado != '') {
-            $query->where('estado', $request->estado);
-        }
 
-        if ($request->has('metodo_pago') && $request->metodo_pago != '') {
-            $query->where('metodo_pago', $request->metodo_pago);
-        }
-
-        if ($request->has('fecha_inicio') && $request->fecha_inicio != '') {
-            $query->whereDate('fecha_venta', '>=', $request->fecha_inicio);
-        }
-
-        if ($request->has('fecha_fin') && $request->fecha_fin != '') {
-            $query->whereDate('fecha_venta', '<=', $request->fecha_fin);
-        }
-
-        $ventas = $query->orderBy('fecha_venta', 'desc')->get();
-
-        $pdf = Pdf::loadView('ventas.pdf', compact('ventas'))
-                 ->setPaper('a4', 'landscape')
-                 ->setOptions([
-                     'defaultFont' => 'sans-serif',
-                     'isHtml5ParserEnabled' => true,
-                     'isRemoteEnabled' => true
-                 ]);
-
-        $filename = 'listado-ventas-' . date('Y-m-d') . '.pdf';
-
-        return $pdf->download($filename);
-    }
+   
 }
